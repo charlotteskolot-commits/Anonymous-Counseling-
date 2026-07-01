@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Anonymous Counseling System</title>
+
+<style>
+body { font-family: Arial; margin: 0; background:#f4f4f4; }
+section { display:none; padding:20px; }
+.active { display:block; }
+button { padding:10px; margin:5px; cursor:pointer; }
+textarea { width:100%; height:100px; }
+input { padding:8px; width:100%; margin-top:5px; }
+.card { background:white; padding:15px; margin-top:10px; border-radius:8px; }
+</style>
+</head>
+
+<body>
+
+<!-- HOME -->
+<section id="home" class="active">
+<h1>Anonymous Counseling System</h1>
+<button onclick="go('privacy')">Start Anonymous Counseling</button>
+<button onclick="go('counselorLogin')">Counselor Login</button>
+</section>
+
+<!-- PRIVACY -->
+<section id="privacy">
+<h2>Privacy Notice</h2>
+<p>Your identity will remain anonymous. No personal data is stored.</p>
+<button onclick="acceptPrivacy()">Accept</button>
+<button onclick="go('home')">Decline</button>
+</section>
+
+<!-- ID -->
+<section id="idPage">
+<h2>Your Anonymous ID</h2>
+<p id="anonId"></p>
+<button onclick="go('category')">Continue</button>
+</section>
+
+<!-- CATEGORY -->
+<section id="category">
+<h2>Select Concern Category</h2>
+<button onclick="setCategory('Academic')">Academic</button>
+<button onclick="setCategory('Family')">Family</button>
+<button onclick="setCategory('Mental Health')">Mental Health</button>
+<button onclick="setCategory('Bullying')">Bullying</button>
+<button onclick="setCategory('Relationships')">Relationships</button>
+<button onclick="setCategory('Others')">Others</button>
+</section>
+
+<!-- FORM -->
+<section id="form">
+<h2>Write Your Concern</h2>
+<p>Category: <span id="catText"></span></p>
+<textarea id="message"></textarea><br>
+<button onclick="submitConcern()">Submit</button>
+</section>
+
+<!-- SUBMITTED -->
+<section id="submitted">
+<h2>Submitted</h2>
+<p>Your concern has been sent. Please wait for counselor approval.</p>
+<button onclick="checkApproval()">Check Counselor Response</button>
+</section>
+
+<!-- CHAT -->
+<section id="chat">
+<h2>Anonymous 1-on-1 Counseling</h2>
+<div class="card" id="responseBox">
+Counselor: Hello, I have accepted your request. You may now talk freely.
+</div>
+<textarea id="replyBox" placeholder="Type your message..."></textarea>
+<button onclick="sendReply()">Send</button>
+<button onclick="go('feedback')">End Session</button>
+</section>
+
+<!-- FEEDBACK -->
+<section id="feedback">
+<h2>Feedback</h2>
+<p>Rate your experience (1-5)</p>
+<input type="number" min="1" max="5" id="rating"><br><br>
+<button onclick="submitFeedback()">Submit</button>
+</section>
+
+<!-- COUNSELOR LOGIN -->
+<section id="counselorLogin">
+<h2>Counselor Login</h2>
+<input type="text" id="cID" placeholder="Counselor ID">
+<input type="password" id="cPass" placeholder="Password"><br><br>
+<button onclick="counselorLogin()">Login</button>
+<button onclick="go('home')">Back</button>
+</section>
+
+<!-- COUNSELOR DASHBOARD -->
+<section id="dashboard">
+<h2>Counselor Dashboard</h2>
+<div id="requestList"></div>
+<button onclick="go('home')">Logout</button>
+</section>
+
+<script>
+// DATA STORAGE (BASIC)
+let anonID = "";
+let category = "";
+let concerns = [];
+
+// NAVIGATION
+function go(page){
+  document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(page).classList.add("active");
+}
+
+// CREATE ANON ID
+function acceptPrivacy(){
+  anonID = "A-" + Math.floor(Math.random()*100000);
+  document.getElementById("anonId").innerText = anonID;
+  go("idPage");
+}
+
+// CATEGORY
+function setCategory(c){
+  category = c;
+  document.getElementById("catText").innerText = c;
+  go("form");
+}
+
+// SUBMIT CONCERN
+function submitConcern(){
+  concerns.push({
+    id: anonID,
+    category: category,
+    message: document.getElementById("message").value,
+    approved: false
+  });
+  go("submitted");
+}
+
+// STUDENT CHECK APPROVAL
+function checkApproval(){
+  let found = concerns.find(c => c.id === anonID && c.approved);
+  if(found){
+    go("chat");
+  } else {
+    alert("Your request is still pending approval.");
+  }
+}
+
+// COUNSELOR LOGIN (DEMO)
+function counselorLogin(){
+  let id = document.getElementById("cID").value;
+  let pass = document.getElementById("cPass").value;
+
+  if(id === "counselor01" && pass === "1234"){
+    loadDashboard();
+    go("dashboard");
+  } else {
+    alert("Invalid credentials");
+  }
+}
+
+// LOAD DASHBOARD
+function loadDashboard(){
+  let html = "";
+  concerns.forEach((c, i)=>{
+    if(!c.approved){
+      html += `
+      <div class="card">
+        <b>Anon ID:</b> ${c.id}<br>
+        <b>Category:</b> ${c.category}<br>
+        <b>Message:</b> ${c.message}<br><br>
+        <button onclick="approve(${i})">Accept for 1-on-1</button>
+      </div>`;
+    }
+  });
+  document.getElementById("requestList").innerHTML = html || "No pending requests.";
+}
+
+// APPROVE REQUEST
+function approve(index){
+  concerns[index].approved = true;
+  alert("Student approved for counseling.");
+  loadDashboard();
+}
+
+// CHAT SEND
+function sendReply(){
+  let msg = document.getElementById("replyBox").value;
+  document.getElementById("responseBox").innerHTML += "<br><b>You:</b> " + msg;
+  document.getElementById("replyBox").value = "";
+}
+
+// FEEDBACK
+function submitFeedback(){
+  alert("Thank you for your feedback!");
+  go("home");
+}
+</script>
+
+</body>
+</html>
